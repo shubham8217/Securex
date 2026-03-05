@@ -6,6 +6,8 @@ import pymongo
 from bson import ObjectId
 import certifi
 import logging
+import uuid
+from collections import deque
 
 logger = logging.getLogger(__name__)
 
@@ -14,6 +16,63 @@ class Database:
     connected: bool = False
 
 db = Database()
+
+# ============================================================
+# IN-MEMORY FALLBACK STORE (used when MongoDB is unavailable)
+# Stores up to 500 most recent attack log entries in RAM.
+# ============================================================
+_memory_store: deque = deque(maxlen=500)
+
+
+def _save_to_memory(log_data: dict) -> str:
+    """Save attack log to the in-memory store and return a generated ID."""
+    entry = dict(log_data)
+    if "id" not in entry or not entry["id"]:
+        entry["id"] = str(uuid.uuid4())
+    # Ensure timestamp is serializable
+    if isinstance(entry.get("timestamp"), datetime):
+        entry["timestamp"] = entry["timestamp"].isoformat()
+    _memory_store.appendleft(entry)  # newest first
+    return entry["id"]
+
+
+def _get_memory_logs(skip: int = 0, limit: int = 100) -> List[dict]:
+    """Return paginated logs from the in-memory store."""
+    logs = list(_memory_store)
+    return logs[skip: skip + limit]
+
+
+def _get_memory_stats() -> dict:
+    """Compute dashboard stats from the in-memory store."""
+    logs = list(_memory_store)
+    total = len(logs)
+    malicious = sum(1 for l in logs if l.get("classification", {}).get("is_malicious", False))
+    benign = total - malicious
+
+    distribution: Dict[str, int] = {}
+    geo_map: Dict[str, dict] = {}
+    for log in logs:
+        att = log.get("classification", {}).get("attack_type", "UNKNOWN")
+        distribution[att] = distribution.get(att, 0) + 1
+
+        geo = log.get("geo_location")
+        if geo and geo.get("country"):
+            key = f"{geo['country']}-{geo.get('city', '')}"
+            if key not in geo_map:
+                geo_map[key] = {**geo, "count": 0}
+            geo_map[key]["count"] += 1
+
+    geo_locations = sorted(geo_map.values(), key=lambda x: x["count"], reverse=True)[:50]
+
+    return {
+        "total_attempts": total,
+        "malicious_attempts": malicious,
+        "benign_attempts": benign,
+        "attack_distribution": distribution,
+        "top_attackers": [],
+        "geo_locations": geo_locations,
+    }
+
 
 async def connect_to_mongo():
     """Connect to MongoDB with error handling"""
@@ -40,8 +99,8 @@ async def connect_to_mongo():
     except Exception as e:
         db.connected = False
         print(f"[WARNING] Could not connect to MongoDB: {e}")
-        print("[WARNING] The application will run in LIMITED MODE without database persistence")
-        print("[WARNING] To fix: Install MongoDB or use MongoDB Atlas")
+        print("[WARNING] Running in IN-MEMORY mode — attacks will be visible in dashboard but NOT persisted across restarts")
+        print("[WARNING] To persist data: Install MongoDB or use MongoDB Atlas")
         print("   - Local: https://www.mongodb.com/try/download/community")
         print("   - Cloud: https://www.mongodb.com/cloud/atlas (FREE)")
         logger.warning(f"MongoDB connection failed: {e}")
@@ -57,23 +116,25 @@ def get_database():
     return db.client[settings.DATABASE_NAME]
 
 async def save_attack_log(log_data: dict) -> str:
-    """Save attack log to MongoDB (if connected)"""
+    """Save attack log to MongoDB if connected, else in-memory store."""
     if not db.connected:
-        logger.warning("MongoDB not connected - attack log not saved")
-        return "no-db-connection"
+        log_id = _save_to_memory(log_data)
+        logger.info(f"[In-Memory] Saved attack log {log_id}")
+        return log_id
     
     try:
         database = get_database()
         result = await database.attack_logs.insert_one(log_data)
         return str(result.inserted_id)
     except Exception as e:
-        logger.error(f"Error saving attack log: {e}")
-        return "error"
+        logger.error(f"Error saving attack log to MongoDB: {e}")
+        # Fallback to memory on MongoDB write failure
+        return _save_to_memory(log_data)
 
 async def get_attack_logs(skip: int, limit: int) -> List[dict]:
-    """Get attack logs from MongoDB (returns empty list if not connected)"""
+    """Get attack logs from MongoDB if connected, else in-memory store."""
     if not db.connected:
-        return []
+        return _get_memory_logs(skip, limit)
     
     try:
         database = get_database()
@@ -86,11 +147,15 @@ async def get_attack_logs(skip: int, limit: int) -> List[dict]:
         return logs
     except Exception as e:
         logger.error(f"Error fetching attack logs: {e}")
-        return []
+        return _get_memory_logs(skip, limit)
 
 async def get_attack_by_id(log_id: str) -> Optional[dict]:
     """Get specific attack log by ID"""
     if not db.connected:
+        # Look up in memory store
+        for log in _memory_store:
+            if log.get("id") == log_id:
+                return log
         return None
     
     try:
@@ -105,16 +170,9 @@ async def get_attack_by_id(log_id: str) -> Optional[dict]:
         return None
 
 async def get_dashboard_stats() -> dict:
-    """Get dashboard statistics (returns defaults if MongoDB not connected)"""
+    """Get dashboard statistics (uses in-memory data if MongoDB not connected)"""
     if not db.connected:
-        return {
-            "total_attempts": 0,
-            "malicious_attempts": 0,
-            "benign_attempts": 0,
-            "attack_distribution": {},
-            "top_attackers": [],
-            "geo_locations": []
-        }
+        return _get_memory_stats()
     
     try:
         database = get_database()
@@ -190,19 +248,12 @@ async def get_dashboard_stats() -> dict:
         }
     except Exception as e:
         logger.error(f"Error fetching dashboard stats: {e}")
-        return {
-            "total_attempts": 0,
-            "malicious_attempts": 0,
-            "benign_attempts": 0,
-            "attack_distribution": {},
-            "top_attackers": [],
-            "geo_locations": []
-        }
+        return _get_memory_stats()
 
 async def get_logs_by_ip(ip_address: str) -> List[dict]:
     """Get all logs for a specific IP address"""
     if not db.connected:
-        return []
+        return [l for l in _memory_store if l.get("ip_address") == ip_address]
     
     try:
         database = get_database()
@@ -214,4 +265,4 @@ async def get_logs_by_ip(ip_address: str) -> List[dict]:
         return logs
     except Exception as e:
         logger.error(f"Error fetching logs by IP: {e}")
-        return []
+        return [l for l in _memory_store if l.get("ip_address") == ip_address]

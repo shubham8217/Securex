@@ -588,7 +588,9 @@ from fastapi.responses import FileResponse
 import os
 
 # Path to frontend dist folder
-frontend_dist = os.path.join(os.path.dirname(__file__), "..", "frontend", "dist")
+import os
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+frontend_dist = os.path.join(BASE_DIR, "..", "frontend", "dist")
 
 if os.path.exists(frontend_dist):
     print(f"[OK] Frontend dist folder found at: {frontend_dist}")
@@ -604,6 +606,8 @@ if os.path.exists(frontend_dist):
     # Catch-all route for SPA (must be last)
     @app.get("/{full_path:path}")
     async def serve_frontend(full_path: str):
+        if not full_path or full_path == "":
+            return FileResponse(os.path.join(frontend_dist, "index.html"))
         # Don't interfere with API routes
         if full_path.startswith("api/"):
             raise HTTPException(status_code=404, detail="API endpoint not found")

@@ -52,7 +52,7 @@ const DashboardOverview = () => {
     // Add mock geo data if enabled
     const logsWithGeo = useMemo(() => {
         if (!useMockGeo) return filteredLogs;
-        
+
         return filteredLogs.map((log, index) => {
             if (!log.geo_location || !log.geo_location.latitude) {
                 const mockGeo = mockGeoLocations[index % mockGeoLocations.length];
@@ -117,8 +117,7 @@ const DashboardOverview = () => {
             setLastUpdated(new Date());
         } catch (error) {
             console.error('Error fetching dashboard data:', error);
-            toast.error('Failed to fetch dashboard data');
-            setAutoRefresh(false);
+            // Don't show error toast or disable refresh — mock data handles fallback gracefully
         } finally {
             setLoading(false);
         }
@@ -165,12 +164,12 @@ const DashboardOverview = () => {
     }
 
     return (
-        <Box sx={{ 
-            flexGrow: 1, 
-            backgroundColor: 'background.default', 
+        <Box sx={{
+            flexGrow: 1,
+            backgroundColor: 'background.default',
             minHeight: '100vh',
         }}>
-            <Navbar 
+            <Navbar
                 lastUpdated={lastUpdated}
                 autoRefresh={autoRefresh}
                 setAutoRefresh={setAutoRefresh}
@@ -181,26 +180,26 @@ const DashboardOverview = () => {
 
             <Box sx={{ px: 2, py: 3 }}>
                 <FilterBadges />
-                
+
                 <StatsCards stats={filteredStats} />
 
-                <Box sx={{ 
-                    display: 'flex', 
-                    gap: 2, 
+                <Box sx={{
+                    display: 'flex',
+                    gap: 2,
                     mb: 2,
                     flexWrap: 'wrap'
                 }}>
                     <Box sx={{ flex: 1, minWidth: 300, height: 350 }}>
                         <AttackChart attackDistribution={filteredStats.attack_distribution} />
                     </Box>
-                    
+
                     <Box sx={{ flex: 1, minWidth: 300, height: 350 }}>
                         <GeoMap geoLocations={filteredStats.geo_locations || []} />
                     </Box>
-                    
+
                     <Box sx={{ flex: 1, minWidth: 300, height: 350 }}>
-                        <ThreatScorePanel 
-                            topThreats={stats.top_threats || []} 
+                        <ThreatScorePanel
+                            topThreats={stats.top_threats || []}
                             flaggedCount={stats.flagged_ips_count || 0}
                         />
                     </Box>
