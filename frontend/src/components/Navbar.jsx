@@ -21,6 +21,7 @@ import LinkIcon from '@mui/icons-material/Link';
 import LogoutIcon from '@mui/icons-material/Logout';
 import MenuIcon from '@mui/icons-material/Menu';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import ListIcon from '@mui/icons-material/List';
 import { CommandBarTrigger } from './ui/CommandBar';
 import { toast } from 'react-toastify';
 
@@ -48,17 +49,18 @@ const Navbar = ({ lastUpdated, autoRefresh, setAutoRefresh, onRefresh, useMockGe
         { path: '/dashboard/globe', label: 'Attack Globe', icon: <PublicIcon /> },
         { path: '/dashboard/analytics', label: 'Analytics', icon: <AssessmentIcon /> },
         { path: '/dashboard/threat-intel', label: 'Threat Intel', icon: <SecurityIcon /> },
+        { path: '/dashboard/logs', label: 'Logs', icon: <ListIcon /> },
         { path: '/blockchain', label: 'Blockchain', icon: <LinkIcon /> },
     ];
 
     const isActive = (path) => location.pathname === path;
 
     return (
-        <AppBar 
-            position="sticky" 
-            color="transparent" 
-            elevation={0} 
-            sx={{ 
+        <AppBar
+            position="sticky"
+            color="transparent"
+            elevation={0}
+            sx={{
                 borderBottom: '1px solid rgba(255,255,255,0.1)',
                 backdropFilter: 'blur(10px)',
                 backgroundColor: 'rgba(30, 30, 30, 0.8)'
@@ -67,12 +69,12 @@ const Navbar = ({ lastUpdated, autoRefresh, setAutoRefresh, onRefresh, useMockGe
             <Toolbar sx={{ px: 2 }}>
                 {/* Logo */}
                 <SecurityIcon sx={{ mr: 2, color: 'primary.main', fontSize: 32 }} />
-                <Typography 
-                    variant="h5" 
-                    component="div" 
-                    sx={{ 
+                <Typography
+                    variant="h5"
+                    component="div"
+                    sx={{
                         flexGrow: { xs: 1, md: 0 },
-                        fontWeight: 700, 
+                        fontWeight: 700,
                         letterSpacing: 1,
                         mr: 4
                     }}

@@ -160,4 +160,39 @@ export const login = async (username, password) => {
   }
 };
 
+export const getBlockedIps = async () => {
+  try {
+    const response = await api.get('/api/dashboard/blocked-ips');
+    return response.data;
+  } catch (error) {
+    if (!error.response) {
+      console.warn('[Mock] Backend unreachable, returning empty blocked ips');
+      return { blocked_ips: [], count: 0 };
+    }
+    throw error.response ? error.response.data : error;
+  }
+};
+
+export const unblockIp = async (ipAddress) => {
+  try {
+    const response = await api.delete(`/api/dashboard/blocked-ips/${ipAddress}`);
+    return response.data;
+  } catch (error) {
+    throw error.response ? error.response.data : error;
+  }
+};
+
+export const getLiveStats = async () => {
+  try {
+    const response = await api.get('/api/dashboard/live-stats');
+    return response.data;
+  } catch (error) {
+    if (!error.response) {
+      console.warn('[Mock] Backend unreachable, returning empty live stats');
+      return [];
+    }
+    throw error.response ? error.response.data : error;
+  }
+};
+
 export default api;

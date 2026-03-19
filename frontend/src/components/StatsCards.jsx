@@ -4,6 +4,7 @@ import AssessmentIcon from '@mui/icons-material/Assessment';
 import SecurityIcon from '@mui/icons-material/Security';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import VerifiedUserIcon from '@mui/icons-material/VerifiedUser';
+import BlockIcon from '@mui/icons-material/Block';
 
 const StatCard = ({ title, value, icon, color, subtext, tooltip }) => (
     <Card
@@ -70,20 +71,21 @@ const StatCard = ({ title, value, icon, color, subtext, tooltip }) => (
 );
 
 const StatsCards = ({ stats }) => {
-    const { total_attempts = 0, malicious_attempts = 0, benign_attempts = 0, merkle_root } = stats || {};
+    const { total_attempts = 0, malicious_attempts = 0, benign_attempts = 0, merkle_root, total_blocked_ips = 0 } = stats || {};
 
     const maliciousPercentage = total_attempts > 0
         ? ((malicious_attempts / total_attempts) * 100).toFixed(1)
         : 0;
 
     return (
-        <Box sx={{ 
-            display: 'flex', 
-            gap: 1, 
-            mb: 2,
-            width: '100%'
+        <Box sx={{
+            display: 'flex',
+            gap: 2,
+            mb: 3,
+            width: '100%',
+            flexWrap: 'wrap'
         }}>
-            <Box sx={{ flex: 1 }}>
+            <Box sx={{ flex: 1, minWidth: '180px' }}>
                 <StatCard
                     title="Total Attempts"
                     value={total_attempts}

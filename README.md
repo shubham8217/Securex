@@ -1,153 +1,96 @@
-# 🦎 Chameleon – Adaptive Deception System
+<div align="center">
+  <h1>🛡️ Securex</h1>
+  <p><h3>Adaptive Deception System</h3></p>
+  <p><strong>Detect, deceive, and analyze cyber attackers with intelligent honeypots and progressive deception.</strong></p>
+</div>
 
-> A cybersecurity honeypot system that detects, deceives, and analyzes attackers using progressive deception techniques, AI-based threat detection, and secure forensic logging.
-
----
+<br />
 
 ## 📖 Overview
 
-**Chameleon** is an adaptive cybersecurity system designed to **attract malicious users**, interact with them using realistic deceptive responses, and **collect intelligence** about their behavior.
+**Securex** is an adaptive honeypot system that detects, deceives, and analyzes cyber attackers. Using progressive deception, AI threat classification, and secure blockchain-inspired logging, it engages threats to gather intelligence and waste attacker resources rather than immediately blocking them.
 
-Instead of immediately blocking attacks, the system engages attackers in multiple stages, wasting their time while securely logging their actions for analysis.
-
----
-
-## 🎯 Project Goals
-
-- Detect common web-based attacks  
-- Mislead attackers using progressive deception  
-- Collect and store attack evidence securely  
-- Analyze threats using machine learning  
-- Visualize attack activity in real time  
+Instead of a traditional defense that blocks an attacker at the gate, **Securex** lets them in—into a trap. It presents realistic vulnerabilities, collects forensics as they attempt to exploit them, and dynamically adapts to stall their progress.
 
 ---
 
 ## ✨ Key Features
 
-### 🎭 Progressive Deception
-- Multi-stage deception for SQL Injection and XSS attacks  
-- Realistic application and database error messages  
-- Context-aware responses based on attacker input  
-- Session tracking using IP and browser fingerprinting  
+- **🎭 Progressive Deception**  
+  Presents realistic, multi-stage application and database error responses to attacks (like SQLi or XSS), encouraging the attacker to keep trying while their session and behavior are tracked.
 
-### 🤖 AI-Based Threat Detection
-- Machine learning-based attack classification  
-- Automatic threat scoring based on behavior  
-- Detects SQL Injection, XSS, and brute-force attempts  
+- **🤖 AI-Based Threat Detection**  
+  Utilizes machine learning (TensorFlow) to classify attacks on the fly, automatically assigning threat scores ranging from *Trusted* to *Critical* based on behavioral patterns.
 
-### 🔗 Secure Forensic Logging
-- Cryptographic hashing (SHA-256) for all attack logs  
-- Blockchain-inspired immutable logging  
-- Ensures integrity and tamper detection  
+- **🔗 Secure Forensic Logging**  
+  Every action an attacker takes is securely logged using cryptographic hashing (SHA-256). This blockchain-inspired, tamper-evident format ensures the absolute integrity of collected forensic evidence.
 
-### ⏱️ Adaptive Tarpit
-- Progressive delays for repeated malicious behavior  
-- Slows attackers without affecting legitimate users  
-- Helps prevent resource exhaustion  
+- **⏱️ Adaptive Tarpit**  
+  When repeated malicious activity is detected, the system applies progressive delays. This slows down attackers without impacting legitimate users or exhausting server resources.
 
-### 🌍 Monitoring Dashboard
-- Real-time attack statistics  
-- Geographic visualization of attack origins  
-- Threat score and session analysis  
-- Blockchain integrity verification view  
+- **🌍 Real-Time Intelligence Dashboard**  
+  An interactive, visually rich admin dashboard that provides real-time attack statistics, geographic origin visualization (via Globe.gl), and live threat scoring.
 
 ---
 
 ## 🏗️ System Architecture
 
 ### 🖥️ Frontend
-- Built with **React**
-- Interactive dashboard and data visualizations
-- Command-based search and filtering
+- **React** & **Vite**: Lightning-fast, modern UI.
+- **Material-UI**: Crisp, responsive component design.
+- **Chart.js & Globe.gl**: Dynamic data visualization for threat intelligence mapping.
 
 ### ⚙️ Backend
-- Developed using **FastAPI**
-- Handles deception logic and ML analysis
-- Provides secure REST APIs
+- **Python** & **FastAPI**: High-performance, asynchronous REST APIs driving the deception logic.
+- **TensorFlow**: Powering the behavior analysis and classification models.
+- **JWT Authentication**: Secure access controls for admin management.
 
 ### 🗄️ Database
-- **MongoDB** for:
-  - Attack logs  
-  - Session data  
-  - Analytics  
+- **MongoDB**: Schema-flexible, high-speed storage for attack logs, persistent session tracking, and analytics.
 
 ---
 
-## 🛠️ Technology Stack
+## 🔄 How It Works
 
-### Backend
-- Python  
-- FastAPI  
-- TensorFlow  
-- MongoDB  
-- JWT Authentication  
-
-### Frontend
-- React  
-- Material-UI  
-- Chart.js  
-- Globe.gl  
-- Axios  
-
-### Infrastructure
-- Uvicorn  
-- Vite  
-- Blockchain-based logging concepts  
+1. 🪤 **The Trap is Set**: An attacker discovers and interacts with a seemingly vulnerable web interface.
+2. 🧠 **Analysis Begins**: The input is instantly analyzed by the ML engine to classify the attack type.
+3. 🎭 **Deception Activated**: Securex responds with tailored, deceptive feedback (e.g., fake database errors) to hook the attacker.
+4. 📈 **Threat Assessment**: The attacker's risk level is calculated and a threat score is assigned.
+5. 🔒 **Secure the Evidence**: Actions are cryptographically hashed and stored in the tamper-evident log database.
+6. 👁️ **Admin Oversight**: Administrators monitor the entire engagement in real-time via the intelligence dashboard.
 
 ---
 
-## 🔄 Working Flow
+## 🚀 Getting Started
 
-1. Attacker interacts with a fake vulnerable interface  
-2. Input is analyzed and classified  
-3. Deceptive responses are generated in stages  
-4. Threat level is calculated  
-5. Actions are logged securely  
-6. Admin monitors activity via dashboard  
+To get a local instance of Securex running for development and testing:
 
----
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/shubham8217/Securex.git
+   cd Securex
+   ```
 
-## 🔐 Security Highlights
+2. Start the Backend server `(FastApi / Python)` present in `Backend` directory.
+   - Configure a virtual environment, install dependencies from `requirements.txt`, and run using Uvicorn.
 
-- Secure admin authentication  
-- Password hashing and access control  
-- Rate limiting for brute-force prevention  
-- Input validation on all APIs  
-- Tamper-resistant forensic records  
+3. Start the Frontend dashboard `(React / Vite)` present in `frontend` directory.
+   - Install dependencies using `npm install` and start the server using `npm run dev`.
 
 ---
 
-## 📊 Attack Analysis
+## 🔮 Roadmap
 
-The system analyzes:
-- Type of attack  
-- Frequency and repetition  
-- Geographic origin  
-- Session behavior  
-- Threat severity score  
-
-Threat levels range from **Trusted** to **Critical**.
-
----
-
-## 🔮 Future Enhancements
-
-- Advanced AI models for attack prediction  
-- Support for multiple honeypots  
-- Docker and Kubernetes deployment  
-- SIEM integration  
-- Advanced reporting and analytics  
+- Advanced AI models predicting subsequent attack vectors.
+- Automated deployment sizing with Docker and Kubernetes.
+- Native SIEM capability integration.
+- Expanded honeypot topologies and service emulations.
 
 ---
 
 ## 📄 License
-
 This project is licensed under the **MIT License**.
 
----
-
-## 🙌 Conclusion
-
-Chameleon demonstrates how **deception-based cybersecurity** can improve defense mechanisms by engaging attackers instead of immediately blocking them.  
-The system combines AI, secure logging, and real-time monitoring to provide effective threat intelligence.
-
+<div align="center">
+  <i>Turn the tables on cyber attackers with intelligent deception.</i>
+</div>

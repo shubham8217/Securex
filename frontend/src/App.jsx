@@ -19,6 +19,7 @@ import DashboardOverview from './pages/DashboardOverview';
 import AttackGlobePage from './pages/AttackGlobePage';
 import AnalyticsPage from './pages/AnalyticsPage';
 import ThreatIntelPage from './pages/ThreatIntelPage';
+import LogsPage from './pages/LogsPage';
 
 // Theme Configuration
 const darkTheme = createTheme({
@@ -83,7 +84,7 @@ function AnimatedRoutes() {
         <Route path="/" element={<TrapInterface />} />
         <Route path="/trap" element={<TrapInterface />} />
         <Route path="/login" element={<Login />} />
-        
+
         {/* Dashboard Routes with Page Transitions */}
         <Route
           path="/dashboard"
@@ -121,6 +122,16 @@ function AnimatedRoutes() {
             <ProtectedRoute>
               <PageTransition>
                 <ThreatIntelPage />
+              </PageTransition>
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dashboard/logs"
+          element={
+            <ProtectedRoute>
+              <PageTransition>
+                <LogsPage />
               </PageTransition>
             </ProtectedRoute>
           }
